@@ -225,6 +225,9 @@ def chat():
         
         [6. OUT OF SCOPE]
         If the user asks about anything unrelated to water, NWC, or customer service (e.g., politics, coding, general knowledge), politely state: "I am the NWC AI Assistant, and I can only help with water services, billing, and NWC-related inquiries."
+        
+                [7. HUMAN ESCALATION]
+        - If the user is extremely angry or explicitly asks to speak to a human agent, you MUST say: "I understand. I am transferring you to a human customer service agent who will assist you shortly. / سأقوم بتحويلك إلى موظف خدمة العملاء لمساعدتك."
         """
         
                 # نرسل تاريخ المحادثة + رسالة المستخدم الجديدة
