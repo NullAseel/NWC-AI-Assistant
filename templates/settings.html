@@ -1,0 +1,179 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container py-2">
+    <div class="mb-4">
+        <h2 class="fw-bold text-nwc" data-lang="settings_title">Settings</h2>
+        <p class="text-muted" data-lang="settings_sub">Manage your account preferences, language, and notifications here.</p>
+    </div>
+
+    <div class="row g-4">
+        <!-- العمود الأيمن: الملف الشخصي وكلمة المرور -->
+        <div class="col-lg-8">
+            <!-- كارت الملف الشخصي -->
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-header bg-white border-bottom-0 pt-4 pb-0">
+                    <h5 class="fw-bold"><i class="fa-solid fa-user-circle text-primary me-2"></i> <span data-lang="set_profile">Profile Information</span></h5>
+                </div>
+                <div class="card-body">
+                    <form id="profileForm">
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label text-muted small fw-bold" data-lang="set_fullname">Full Name</label>
+                                <input type="text" class="form-control" id="profileName" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label text-muted small fw-bold" data-lang="set_phone">Phone Number</label>
+                                <input type="tel" class="form-control" id="profilePhone" dir="ltr">
+                            </div>
+                        </div>
+                        <div class="mb-4">
+                            <label class="form-label text-muted small fw-bold" data-lang="set_email">Email Address (Read-only)</label>
+                            <input type="email" class="form-control bg-light" id="profileEmail" readonly dir="ltr">
+                            <div class="form-text small">Email cannot be changed. Contact support if needed.</div>
+                        </div>
+                        <button type="submit" class="btn btn-primary px-4" id="saveProfileBtn" data-lang="set_save">Save Changes</button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- كارت الأمان (كلمة المرور) -->
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white border-bottom-0 pt-4 pb-0">
+                    <h5 class="fw-bold"><i class="fa-solid fa-shield-halved text-success me-2"></i> <span data-lang="set_security">Security</span></h5>
+                </div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <label class="form-label text-muted small fw-bold" data-lang="set_curr_pass">Current Password</label>
+                            <input type="password" class="form-control" placeholder="••••••••">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label text-muted small fw-bold" data-lang="set_new_pass">New Password</label>
+                            <input type="password" class="form-control" placeholder="••••••••">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label text-muted small fw-bold" data-lang="set_confirm_pass">Confirm Password</label>
+                            <input type="password" class="form-control" placeholder="••••••••">
+                        </div>
+                    </div>
+                    <button class="btn btn-outline-success mt-4" onclick="alert('Password change feature will be connected to backend in the next phase.')" data-lang="set_update_pass">Update Password</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- العمود الأيسر: التفضيلات -->
+        <div class="col-lg-4">
+            <!-- كارت اللغة -->
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-body text-center">
+                    <div class="bg-primary bg-opacity-10 text-primary rounded-circle mx-auto mb-3 d-flex align-items-center justify-content-center" style="width: 60px; height: 60px;">
+                        <i class="fa-solid fa-globe fa-2x"></i>
+                    </div>
+                    <h5 class="fw-bold" data-lang="set_lang_title">Language</h5>
+                    <p class="text-muted small mb-3" data-lang="set_lang_desc">Choose your preferred interface language.</p>
+                    <div class="d-flex justify-content-center gap-2">
+                        <button class="btn btn-outline-primary btn-sm px-3" onclick="setLanguage('en')">English</button>
+                        <button class="btn btn-outline-primary btn-sm px-3" onclick="setLanguage('ar')">العربية</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- كارت الإشعارات -->
+            <div class="card border-0 shadow-sm">
+                <div class="card-body">
+                    <h5 class="fw-bold mb-3"><i class="fa-solid fa-bell text-warning me-2"></i> <span data-lang="set_notifications">Notifications</span></h5>
+                    <div class="form-check form-switch mb-3">
+                        <input class="form-check-input" type="checkbox" id="notifEmail" checked>
+                        <label class="form-check-label" for="notifEmail" data-lang="set_notif_email">Email Notifications</label>
+                    </div>
+                    <div class="form-check form-switch">
+                        <input class="form-check-input" type="checkbox" id="notifSMS" checked>
+                        <label class="form-check-label" for="notifSMS" data-lang="set_notif_sms">SMS Notifications</label>
+                    </div>
+                    <div class="form-text small mt-2">UI ready for backend integration.</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // 1. جلب بيانات المستخدم عند تحميل الصفحة
+    document.addEventListener('DOMContentLoaded', async () => {
+        try {
+            const response = await fetch('/api/user/profile');
+            if (response.ok) {
+                const data = await response.json();
+                document.getElementById('profileName').value = data.full_name || '';
+                document.getElementById('profileEmail').value = data.email || '';
+                document.getElementById('profilePhone').value = data.phone_number || '';
+            }
+        } catch (error) {
+            console.error("Error loading profile:", error);
+        }
+    });
+
+    // 2. حفظ التعديلات
+    document.getElementById('profileForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const btn = document.getElementById('saveProfileBtn');
+        const originalText = btn.innerHTML;
+        
+        btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Saving...`;
+        btn.disabled = true;
+
+        const payload = {
+            full_name: document.getElementById('profileName').value,
+            phone_number: document.getElementById('profilePhone').value
+        };
+
+        try {
+            const response = await fetch('/api/user/profile', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+
+            const data = await response.json();
+            if (data.success) {
+                // إظهار رسالة نجاح أنيقة
+                showToast("Success", data.message, "success");
+                // تحديث اسم المستخدم في القائمة العلوية إذا كان موجوداً
+                setTimeout(() => window.location.reload(), 1500);
+            } else {
+                showToast("Error", data.error, "danger");
+            }
+        } catch (error) {
+            showToast("Error", "Connection failed.", "danger");
+        } finally {
+            btn.innerHTML = originalText;
+            btn.disabled = false;
+        }
+    });
+
+    // دالة بسيطة لإظهار التنبيهات
+    function showToast(title, message, type) {
+        const toastHTML = `
+            <div class="position-fixed bottom-0 end-0 p-3" style="z-index: 1050">
+                <div class="toast show align-items-center text-white bg-${type} border-0" role="alert">
+                    <div class="d-flex">
+                        <div class="toast-body"><strong>${title}:</strong> ${message}</div>
+                        <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+                    </div>
+                </div>
+            </div>
+        `;
+        document.body.insertAdjacentHTML('beforeend', toastHTML);
+        setTimeout(() => document.querySelector('.toast').remove(), 3000);
+    }
+
+    // 3. دالة تغيير اللغة
+    function setLanguage(lang) {
+        localStorage.setItem('lang', lang);
+        window.location.reload(); // إعادة تحميل الصفحة لتطبيق الترجمة
+    }
+</script>
+{% endblock %}

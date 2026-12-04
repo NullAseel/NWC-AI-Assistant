@@ -1,0 +1,263 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container py-2">
+    <!-- Header & Search -->
+    <div class="row mb-4 align-items-center">
+        <div class="col-md-6">
+            <h2 class="fw-bold text-nwc" data-lang="knowledge_title">Knowledge Hub</h2>
+            <p class="text-muted" data-lang="knowledge_sub">Find answers, tips, and guides about NWC services.</p>
+        </div>
+        <div class="col-md-6">
+            <div class="input-group shadow-sm">
+                <span class="input-group-text bg-white border-end-0"><i class="fa-solid fa-magnifying-glass text-muted"></i></span>
+                <input type="text" id="searchInput" class="form-control border-start-0" placeholder="Search for topics..." onkeyup="filterKnowledge()">
+            </div>
+        </div>
+    </div>
+
+    <!-- Categories Cards -->
+    <div class="row g-4 mb-5" id="knowledge-cards">
+        <!-- Card 1: FAQs -->
+        <div class="col-md-6 col-lg-3 knowledge-card" data-keywords="faq questions help ask how to أسئلة شائعة مساعدة">
+            <div class="card border-0 shadow-sm h-100 text-center p-4 card-hover">
+                <div class="icon-box bg-primary bg-opacity-10 text-primary rounded-circle mx-auto mb-3 d-flex align-items-center justify-content-center" style="width: 70px; height: 70px;">
+                    <i class="fa-solid fa-circle-question fa-2x"></i>
+                </div>
+                <h5 class="fw-bold" data-lang="k_faqs_title">FAQs</h5>
+                <p class="text-muted small" data-lang="k_faqs_desc">Common questions about our services.</p>
+                <button class="btn btn-outline-primary btn-sm mt-auto rounded-pill" data-scroll-target="faqs-section" data-lang="k_faqs_btn">View FAQs</button>
+            </div>
+        </div>
+
+        <!-- Card 2: Services -->
+        <div class="col-md-6 col-lg-3 knowledge-card" data-keywords="services request connection tanker new meter خدمات طلب توصيل صهريج">
+            <div class="card border-0 shadow-sm h-100 text-center p-4 card-hover">
+                <div class="icon-box bg-info bg-opacity-10 text-info rounded-circle mx-auto mb-3 d-flex align-items-center justify-content-center" style="width: 70px; height: 70px;">
+                    <i class="fa-solid fa-faucet-drip fa-2x"></i>
+                </div>
+                <h5 class="fw-bold" data-lang="k_services_title">Our Services</h5>
+                <p class="text-muted small" data-lang="k_services_desc">Explore the 9 core NWC services.</p>
+                <button class="btn btn-outline-info btn-sm mt-auto rounded-pill" data-scroll-target="services-section" data-lang="k_services_btn">View Services</button>
+            </div>
+        </div>
+
+        <!-- Card 3: Water Conservation -->
+        <div class="col-md-6 col-lg-3 knowledge-card" data-keywords="save water conservation tips reduce bill environment توفير المياه نصائح">
+            <div class="card border-0 shadow-sm h-100 text-center p-4 card-hover">
+                <div class="icon-box bg-success bg-opacity-10 text-success rounded-circle mx-auto mb-3 d-flex align-items-center justify-content-center" style="width: 70px; height: 70px;">
+                    <i class="fa-solid fa-leaf fa-2x"></i>
+                </div>
+                <h5 class="fw-bold" data-lang="k_water_title">Water Conservation</h5>
+                <p class="text-muted small" data-lang="k_water_desc">Learn how to save water at home.</p>
+                <button class="btn btn-outline-success btn-sm mt-auto rounded-pill" data-scroll-target="conservation-section" data-lang="k_water_btn">View Tips</button>
+            </div>
+        </div>
+
+        <!-- Card 4: Billing -->
+        <div class="col-md-6 col-lg-3 knowledge-card" data-keywords="bill payment invoice money pay sadad account فاتورة دفع حساب">
+            <div class="card border-0 shadow-sm h-100 text-center p-4 card-hover">
+                <div class="icon-box bg-warning bg-opacity-10 text-warning rounded-circle mx-auto mb-3 d-flex align-items-center justify-content-center" style="width: 70px; height: 70px;">
+                    <i class="fa-solid fa-file-invoice-dollar fa-2x"></i>
+                </div>
+                <h5 class="fw-bold" data-lang="k_bill_title">Billing & Payments</h5>
+                <p class="text-muted small" data-lang="k_bill_desc">Understand your bill and payment methods.</p>
+                <button class="btn btn-outline-warning btn-sm mt-auto rounded-pill" data-scroll-target="billing-section" data-lang="k_bill_btn">View Guide</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Content Sections -->
+    <div class="row g-4">
+        <!-- Main Content (Left) -->
+        <div class="col-lg-8">
+            <!-- Services Section -->
+            <div id="services-section" class="mb-5 pt-3">
+                <h4 class="fw-bold mb-3 border-bottom pb-2"><i class="fa-solid fa-faucet-drip text-info me-2"></i> <span data-lang="k_top_services">Top 9 Core Services</span></h4>
+                <div class="row g-3" id="services-grid">
+                    <!-- يتم توليد الخدمات هنا برمجياً -->
+                </div>
+            </div>
+
+            <!-- FAQs Section -->
+            <div id="faqs-section" class="pt-3">
+                <h4 class="fw-bold mb-3 border-bottom pb-2"><i class="fa-solid fa-circle-question text-primary me-2"></i> <span data-lang="k_faqs_title">Frequently Asked Questions</span></h4>
+                <div class="accordion shadow-sm" id="faqAccordion">
+                    <!-- يتم توليد الأسئلة هنا برمجياً -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Side Content (Right) -->
+        <div class="col-lg-4">
+            <div id="conservation-section" class="card border-0 shadow-sm mb-4 pt-3">
+                <div class="card-body">
+                    <h5 class="fw-bold text-success mb-3"><i class="fa-solid fa-leaf me-2"></i> <span data-lang="k_water_title">Water Saving Tips</span></h5>
+                    <ul class="list-unstyled text-muted small" id="conservation-list">
+                        <!-- يتم توليد النصائح هنا برمجياً -->
+                    </ul>
+                </div>
+            </div>
+            
+            <div id="billing-section" class="card border-0 shadow-sm pt-3">
+                <div class="card-body">
+                    <h5 class="fw-bold text-warning mb-3"><i class="fa-solid fa-file-invoice me-2"></i> <span data-lang="k_bill_title">Billing Info</span></h5>
+                    <div id="billing-content" class="text-muted small">
+                        <!-- يتم توليد معلومات الفاتورة هنا برمجياً -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<style>
+    .card-hover { transition: transform 0.3s ease, box-shadow 0.3s ease; }
+    .card-hover:hover { transform: translateY(-5px); box-shadow: 0 10px 20px rgba(0,0,0,0.1) !important; }
+    .accordion-button:not(.collapsed) { background-color: #f0f8ff; color: #005A9C; }
+    .service-item { transition: all 0.2s; border-left: 4px solid #005A9C; }
+    .service-item:hover { background-color: #f8f9fa; transform: translateX(5px); }
+</style>
+<script>
+    // --- البيانات المخزنة (Data) ---
+    const knowledgeData = {
+        en: {
+            services: [
+                { name: "Water & Sewage Connection", icon: "fa-plug" },
+                { name: "Water Tanker", icon: "fa-truck-front" },
+                { name: "Sewage Tanker", icon: "fa-truck-droplet" },
+                { name: "Edit Profile", icon: "fa-user-pen" },
+                { name: "Register Unregistered Connection", icon: "fa-file-signature" },
+                { name: "Appointment with Leaders", icon: "fa-handshake" },
+                { name: "Default Branch", icon: "fa-building" },
+                { name: "Water Pumping Map", icon: "fa-map-location-dot" },
+                { name: "Consumption Calculators", icon: "fa-calculator" }
+            ],
+            faqs: [
+                { q: "How can I check my water bill?", a: "You can check your bill through the AI Assistant by providing your Account Number (ACC-XXXX) or Meter Number (MTR-XXXX)." },
+                { q: "How do I report a water leak?", a: "Report it directly here in the chat! Upload a picture, share your location, and provide a brief description." },
+                { q: "What are the types of leaks I can report?", a: "NWC accepts three main types: Sewage leak, Water leak from meter, and Water network leak." }
+            ],
+            tips: ["Fix leaking faucets immediately.", "Take shorter showers.", "Run washing machines only with full loads.", "Use water-efficient fixtures."],
+            billing: "<p class='mb-2'>Your bill is calculated based on your consumption tier (m³).</p><p class='mb-0'>Payments can be made via SADAD or the NWC app.</p>"
+        },
+        ar: {
+            services: [
+                { name: "توصية مياه وصرف صحي", icon: "fa-plug" },
+                { name: "صهريج مياه", icon: "fa-truck-front" },
+                { name: "صهريج صرف صحي", icon: "fa-truck-droplet" },
+                { name: "تعديل الملف الشخصي", icon: "fa-user-pen" },
+                { name: "تسجيل توصية غير مسجلة", icon: "fa-file-signature" },
+                { name: "موعد مع قيادات الشركة", icon: "fa-handshake" },
+                { name: "الفرع الافتراضي", icon: "fa-building" },
+                { name: "خريطة ضخ المياه", icon: "fa-map-location-dot" },
+                { name: "حاسبات الاستهلاك", icon: "fa-calculator" }
+            ],
+            faqs: [
+                { q: "كيف يمكنني الاستعلام عن فاتورة المياه؟", a: "يمكنك الاستعلام من خلال المساعد الذكي بتزويده برقم الحساب (ACC-XXXX) أو رقم العداد (MTR-XXXX)." },
+                { q: "كيف أبلغ عن تسرب مياه؟", a: "يمكنك الإبلاغ مباشرة من خلال المحادثة! ارفع صورة، شارك موقعك، وقدم وصفاً موجزاً." },
+                { q: "ما هي أنواع التسربات التي يمكنني الإبلاغ عنها؟", a: "تقبل الشركة ثلاثة أنواع رئيسية: تسرب صرف صحي، تسرب مياه من العداد، وتسرب من شبكة المياه." }
+            ],
+            tips: ["أصلح الصنابير التي تسرب المياه فوراً.", "خذ حمامات قصيرة المدة.", "شغل الغسالات بحمولة كاملة فقط.", "استخدم الأدوات الموفرة للمياه."],
+            billing: "<p class='mb-2'>يتم احتساب فاتورتك بناءً على شريحة الاستهلاك (م³).</p><p class='mb-0'>يمكن السداد عبر سداد أو تطبيق الشركة.</p>"
+        }
+    };
+
+    // --- دالة بناء المحتوى (Render) ---
+    function renderContent() {
+        const lang = localStorage.getItem('lang') || 'en';
+        const data = knowledgeData[lang] || knowledgeData['en'];
+
+        // 1. بناء الخدمات
+        const servicesGrid = document.getElementById('services-grid');
+        if (servicesGrid) {
+            servicesGrid.innerHTML = data.services.map(s => `
+                <div class="col-md-6">
+                    <div class="card border-0 shadow-sm service-item p-3 h-100 d-flex flex-row align-items-center">
+                        <div class="bg-info bg-opacity-10 text-info rounded-circle me-3 d-flex align-items-center justify-content-center" style="width: 45px; height: 45px; flex-shrink: 0;">
+                            <i class="fa-solid ${s.icon}"></i>
+                        </div>
+                        <span class="fw-bold text-dark">${s.name}</span>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // 2. بناء الأسئلة الشائعة
+        const faqAccordion = document.getElementById('faqAccordion');
+        if (faqAccordion) {
+            faqAccordion.innerHTML = data.faqs.map((f, index) => `
+                <div class="accordion-item border-0 mb-2 shadow-sm">
+                    <h2 class="accordion-header">
+                        <button class="accordion-button collapsed fw-bold" type="button" data-bs-toggle="collapse" data-bs-target="#faq${index}">
+                            ${f.q}
+                        </button>
+                    </h2>
+                    <div id="faq${index}" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                        <div class="accordion-body text-muted">${f.a}</div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // 3. بناء النصائح
+        const tipsList = document.getElementById('conservation-list');
+        if (tipsList) {
+            tipsList.innerHTML = data.tips.map(t => `
+                <li class="mb-2"><i class="fa-solid fa-check text-success me-2"></i> ${t}</li>
+            `).join('');
+        }
+
+        // 4. بناء معلومات الفاتورة
+        const billingContent = document.getElementById('billing-content');
+        if (billingContent) {
+            billingContent.innerHTML = data.billing;
+        }
+    }
+
+    // --- التهيئة وربط الأحداث (Initialization) ---
+    document.addEventListener('DOMContentLoaded', () => {
+        // 1. بناء المحتوى أول مرة
+        renderContent();
+
+        // 2. ربط أزرار التمرير (Scroll Buttons)
+        document.querySelectorAll('[data-scroll-target]').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const targetId = e.currentTarget.getAttribute('data-scroll-target');
+                const targetElement = document.getElementById(targetId);
+                if (targetElement) {
+                    targetElement.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+            });
+        });
+
+        // 3. مراقبة تغيير اللغة (Language Polling)
+        let currentLang = localStorage.getItem('lang') || 'en';
+        setInterval(() => {
+            const newLang = localStorage.getItem('lang') || 'en';
+            if (newLang !== currentLang) {
+                currentLang = newLang;
+                renderContent(); // إعادة بناء المحتوى عند تغيير اللغة
+            }
+        }, 500);
+    });
+
+    // --- دالة البحث (Search) ---
+    function filterKnowledge() {
+        const query = document.getElementById('searchInput').value.toLowerCase();
+        const cards = document.querySelectorAll('.knowledge-card');
+        
+        cards.forEach(card => {
+            const keywords = card.getAttribute('data-keywords').toLowerCase();
+            const text = card.innerText.toLowerCase();
+            if (keywords.includes(query) || text.includes(query)) {
+                card.style.display = 'block';
+            } else {
+                card.style.display = 'none';
+            }
+        });
+    }
+</script>
+{% endblock %}

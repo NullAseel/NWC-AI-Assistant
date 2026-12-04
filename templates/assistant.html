@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="chat-wrapper d-flex flex-row shadow-sm">
+    <!-- الشريط الجانبي للمحادثات (تم إضافة الديف الناقص هنا) -->
+    <div class="chat-sidebar bg-light border-end p-3 d-flex flex-column" style="width: 280px; flex-shrink: 0;">
+        <button class="btn btn-outline-primary w-100 mb-4 fw-bold" onclick="startNewChat()">
+            <i class="fa-solid fa-plus me-2"></i> <span data-lang="new_chat_btn">New Chat</span>
+        </button>
+        <h6 class="text-muted fw-bold mb-3" data-lang="recent_convos">Recent Conversations</h6>
+        <div id="conversation-list" class="list-group list-group-flush overflow-auto flex-grow-1">
+            <!-- سيتم تحميل المحادثات هنا -->
+        </div>
+    </div>
+
+    <!-- منطقة الشات الرئيسية -->
+    <div class="flex-grow-1 d-flex flex-column" style="min-width: 0;">
+        <div class="chat-box flex-grow-1 p-4" id="chat-box">
+            <!-- رسالة ترحيبية -->
+            <div class="message bot">
+                <div class="bubble" data-lang="bot_greeting">
+                    Hello! I am the NWC AI Assistant. How can I help you today?
+                </div>
+            </div>
+            
+            <div id="suggestions-container" class="mt-4"></div>
+        </div>
+
+        <!-- منطقة إدخال الرسالة والمرفقات -->
+        <div class="chat-input-area flex-column bg-white border-top p-3">
+            <div id="attachment-preview" class="w-100 mb-2 d-none">
+                <span class="badge bg-secondary p-2" id="location-badge" style="display:none;">
+                    <i class="fa-solid fa-location-dot"></i> Location Attached
+                    <i class="fa-solid fa-xmark ms-2" style="cursor:pointer;" onclick="removeLocation()"></i>
+                </span>
+                <span class="badge bg-secondary p-2" id="file-badge" style="display:none;">
+                    <i class="fa-solid fa-paperclip"></i> <span id="file-name-display"></span>
+                    <i class="fa-solid fa-xmark ms-2" style="cursor:pointer;" onclick="removeFile()"></i>
+                </span>
+            </div>
+
+            <div class="d-flex w-100 gap-2">
+                <button class="btn btn-light border" onclick="document.getElementById('file-upload').click()" title="Attach File">
+                    <i class="fa-solid fa-paperclip text-muted"></i>
+                </button>
+                <input type="file" id="file-upload" class="d-none" accept="image/*,application/pdf" onchange="handleFileSelect(event)">
+                
+                <button class="btn btn-light border" onclick="getLocation()" title="Attach Location">
+                    <i class="fa-solid fa-map-location-dot text-muted"></i>
+                </button>
+
+                <input type="text" id="user-input" placeholder="Type your message..." onkeypress="handleKeyPress(event)" class="flex-grow-1 form-control">
+                
+                <button onclick="sendMessage()" id="send-btn" class="btn btn-primary" style="border-radius: 50%; width: 45px; height: 45px;">
+                    <i class="fa-solid fa-paper-plane"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/chat.js') }}"></script>
+{% endblock %}

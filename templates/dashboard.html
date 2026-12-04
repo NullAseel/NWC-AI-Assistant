@@ -1,0 +1,208 @@
+{% extends "base.html" %}
+
+{% block content %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<!-- Header & Welcome -->
+<div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-3">
+    <div>
+        <h2 class="fw-bold text-dark mb-1">Welcome back, {{ session.get('user_name', 'User') }}! 👋</h2>
+        <p class="text-muted" data-lang="welcome_sub">Here is a summary of your water account activities.</p>
+    </div>
+    <div>
+        <a href="{{ url_for('assistant') }}" class="btn btn-primary px-4 py-2" style="border-radius: 10px;">
+            <i class="fa-solid fa-plus me-2"></i> <span data-lang="new_chat">New Conversation</span>
+        </a>
+    </div>
+</div>
+
+<!-- Stats Cards Row -->
+<div class="row g-4 mb-4">
+    <div class="col-md-6 col-xl-3">
+        <div class="card border-0 shadow-sm h-100 dashboard-card" style="background: linear-gradient(135deg, #005A9C 0%, #0077C8 100%); color: white;">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h6 class="text-white-50" data-lang="total_cons">Total Consumption</h6>
+                    <i class="fa-solid fa-droplet fa-2x opacity-50"></i>
+                </div>
+                <!-- تم تحديث الرقم ليكون ديناميكياً -->
+                <h3 class="fw-bold mb-0"><span id="stat-consumption">0.00</span> <span class="fs-6 fw-normal">m³</span></h3>
+                <small class="text-white-50"><i class="fa-solid fa-arrow-up text-warning"></i> 12% <span data-lang="from_last_month">from last month</span></small>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6 col-xl-3">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h6 class="text-muted" data-lang="linked_acc">Linked Accounts</h6>
+                    <i class="fa-solid fa-file-invoice text-primary fa-2x opacity-50"></i>
+                </div>
+                <h3 class="fw-bold mb-0 text-dark"><span id="stat-accounts">0</span></h3>
+                <small class="text-muted" data-lang="active_meters">Active water meters</small>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6 col-xl-3">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h6 class="text-muted" data-lang="active_rep">Active Reports</h6>
+                    <i class="fa-solid fa-triangle-exclamation text-warning fa-2x opacity-50"></i>
+                </div>
+                <h3 class="fw-bold mb-0 text-dark"><span id="stat-reports">0</span></h3>
+                <small class="text-muted" data-lang="pending_res">Pending resolution</small>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6 col-xl-3">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h6 class="text-muted" data-lang="complaints">Complaints</h6>
+                    <i class="fa-solid fa-headset text-danger fa-2x opacity-50"></i>
+                </div>
+                <h3 class="fw-bold mb-0 text-dark"><span id="stat-complaints">0</span></h3>
+                <small class="text-success"><i class="fa-solid fa-check"></i> <span data-lang="all_res">All resolved</span></small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Chart Row (New) -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white border-0 pt-4 pb-0">
+                <h5 class="fw-bold"><i class="fa-solid fa-chart-line text-primary me-2"></i> <span data-lang="consumption_overview">Consumption Overview (m³)</span></h5>
+            </div>
+            <div class="card-body">
+                <canvas id="consumptionChart" height="80"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Main Content Row -->
+<div class="row g-4">
+    <!-- Recent Activity -->
+    <div class="col-lg-8">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-white border-0 pt-4 pb-0">
+                <h5 class="fw-bold"><i class="fa-solid fa-clock-rotate-left text-primary me-2"></i> <span data-lang="recent_act">Recent Activity</span></h5>
+            </div>
+            <div class="card-body">
+                <div class="list-group list-group-flush">
+                    <div class="list-group-item px-0 py-3 border-bottom d-flex align-items-start gap-3">
+                        <div class="bg-warning bg-opacity-10 text-warning rounded-circle d-flex align-items-center justify-content-center" style="width: 45px; height: 45px; flex-shrink: 0;">
+                            <i class="fa-solid fa-faucet-drip"></i>
+                        </div>
+                        <div class="flex-grow-1">
+                            <div class="d-flex justify-content-between">
+                                <h6 class="mb-1 fw-bold" data-lang="water_leak">Water Leak from Meter Reported</h6>
+                                <small class="text-muted">2 hours ago</small>
+                            </div>
+                            <p class="mb-1 text-muted small">Reference: REP-20231002</p>
+                            <span class="badge bg-warning text-dark" data-lang="in_progress">In Progress</span>
+                        </div>
+                    </div>
+                    
+                    <div class="list-group-item px-0 py-3 border-bottom d-flex align-items-start gap-3">
+                        <div class="bg-primary bg-opacity-10 text-primary rounded-circle d-flex align-items-center justify-content-center" style="width: 45px; height: 45px; flex-shrink: 0;">
+                            <i class="fa-solid fa-file-invoice-dollar"></i>
+                        </div>
+                        <div class="flex-grow-1">
+                            <div class="d-flex justify-content-between">
+                                <h6 class="mb-1 fw-bold" data-lang="latest_bill">Latest Bill Generated</h6>
+                                <small class="text-muted">1 day ago</small>
+                            </div>
+                            <p class="mb-1 text-muted small">Amount: 150 SAR</p>
+                            <span class="badge bg-success" data-lang="paid">Paid</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="col-lg-4">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-white border-0 pt-4 pb-0">
+                <h5 class="fw-bold"><i class="fa-solid fa-bolt text-warning me-2"></i> <span data-lang="quick_act">Quick Actions</span></h5>
+            </div>
+            <div class="card-body d-flex flex-column gap-2 mt-2">
+                <!-- 1. الحاسبة التفاعلية (رابط خارجي) -->
+                <a href="https://ebranch.nwc.com.sa/interactive-calculators" target="_blank" class="btn btn-outline-primary text-start p-3 text-decoration-none" style="border-radius: 10px; transition: all 0.2s;">
+                    <i class="fa-solid fa-calculator me-2"></i> <span data-lang="qa_calculator">Interactive Calculators</span>
+                </a>
+
+                <!-- 2. تقديم بلاغ جديد (مع تمرير أمر للشات) -->
+                <a href="{{ url_for('assistant') }}?prompt=report_leak" class="btn btn-outline-primary text-start p-3 text-decoration-none" style="border-radius: 10px; transition: all 0.2s;">
+                    <i class="fa-solid fa-file-circle-plus me-2"></i> <span data-lang="qa_report">Submit New Report</span>
+                </a>
+
+                <!-- 3. دفع فاتورة المياه (مع تمرير أمر للشات) -->
+                <a href="{{ url_for('assistant') }}?prompt=pay_bill" class="btn btn-outline-primary text-start p-3 text-decoration-none" style="border-radius: 10px; transition: all 0.2s;">
+                    <i class="fa-solid fa-money-check-dollar me-2"></i> <span data-lang="qa_pay">Pay Water Bill</span>
+                </a>
+
+                <!-- 4. عرض تحليلات الاستهلاك (مع تمرير أمر للشات) -->
+                <a href="{{ url_for('assistant') }}?prompt=check_usage" class="btn btn-outline-primary text-start p-3 text-decoration-none" style="border-radius: 10px; transition: all 0.2s;">
+                    <i class="fa-solid fa-chart-pie me-2"></i> <span data-lang="qa_analytics">View Consumption Analytics</span>
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    document.addEventListener('DOMContentLoaded', async () => {
+        try {
+            const response = await fetch('/api/dashboard_stats');
+            if (!response.ok) return;
+            const data = await response.json();
+
+            // تحديث الأرقام
+            document.getElementById('stat-consumption').innerText = data.total_consumption.toFixed(2);
+            document.getElementById('stat-accounts').innerText = data.linked_accounts;
+            document.getElementById('stat-reports').innerText = data.active_reports;
+            document.getElementById('stat-complaints').innerText = data.complaints;
+
+            // رسم Chart.js
+            const ctx = document.getElementById('consumptionChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: ['Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+                    datasets: [{
+                        label: 'Water Consumption (m³)',
+                        data: data.chart_data,
+                        borderColor: '#005A9C',
+                        backgroundColor: 'rgba(0, 90, 156, 0.1)',
+                        borderWidth: 3,
+                        tension: 0.4,
+                        fill: true,
+                        pointBackgroundColor: '#005A9C',
+                        pointRadius: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        y: { beginAtZero: true, grid: { borderDash: [5, 5] } },
+                        x: { grid: { display: false } }
+                    }
+                }
+            });
+
+        } catch (error) { console.error("Error loading dashboard stats:", error); }
+    });
+</script>
+{% endblock %}

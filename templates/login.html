@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - NWC AI Assistant</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="login-body">
+    <!-- زر تغيير اللغة -->
+    <div class="position-absolute top-0 end-0 m-4">
+        <button class="btn btn-light shadow-sm" onclick="toggleLanguage()">
+            <i class="fa-solid fa-globe"></i> <span id="lang-text">AR</span>
+        </button>
+    </div>
+
+    <div class="login-container">
+        <div class="login-card shadow-lg">
+            <div class="text-center mb-4">
+                <img src="{{ url_for('static', filename='images/nwc_logo.svg') }}" alt="NWC Logo" style="height: 70px; margin-bottom: 15px;" onerror="this.style.display='none'">
+                <h2 class="text-nwc fw-bold mb-2">NWC AI Assistant</h2>
+                <p class="text-muted" data-lang="login_sub">Welcome to the National Water Company Assistant</p>
+            </div>
+            
+            <form action="{{ url_for('login') }}" method="POST">
+                {% if error %}
+                    <div class="alert alert-danger small">{{ error }}</div>
+                {% endif %}
+                <div class="mb-3 text-start">
+                    <label class="form-label fw-bold text-muted" data-lang="email_label">Email address</label>
+                    <!-- غيرنا الـ placeholder هنا ليكون عام -->
+                    <input type="email" name="email" class="form-control form-control-lg" dir="ltr" placeholder="name@example.com" required>
+                </div>
+                <div class="mb-4 text-start">
+                    <label class="form-label fw-bold text-muted" data-lang="pass_label">Password</label>
+                    <!-- غيرنا النص هنا إلى Enter password -->
+                    <input type="password" name="password" class="form-control form-control-lg" dir="ltr" placeholder="Enter password" required>
+                </div>
+                <div class="d-flex justify-content-between mb-4">
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="rememberMe">
+                        <label class="form-check-label" for="rememberMe" data-lang="remember_me">Remember me</label>
+                    </div>
+                    <a href="#" class="text-decoration-none" data-lang="forgot_pass">Forgot password?</a>
+                </div>
+                <button type="submit" class="btn btn-primary btn-lg w-100 py-3 fw-bold" style="border-radius: 10px;" data-lang="sign_in">Sign In</button>
+            </form>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/language.js') }}"></script>
+</body>
+</html>
