@@ -1,0 +1,143 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container py-2">
+    <!-- Header -->
+    <div class="mb-4 text-center">
+        <h2 class="fw-bold text-nwc" data-lang="services_title">NWC Services Directory</h2>
+        <p class="text-muted" data-lang="services_sub">Browse or search for the service you need.</p>
+    </div>
+
+    <!-- Search & Filters -->
+    <div class="row justify-content-center mb-5">
+        <div class="col-md-8">
+            <div class="input-group input-group-lg shadow-sm mb-3">
+                <span class="input-group-text bg-white border-end-0"><i class="fa-solid fa-magnifying-glass text-primary"></i></span>
+                <input type="text" id="serviceSearch" class="form-control border-start-0" placeholder="Type to search (e.g., tanker, توصية)..." onkeyup="filterServices()">
+            </div>
+            
+            <div class="d-flex justify-content-center gap-2 flex-wrap">
+                <button class="btn btn-primary sector-btn active" onclick="filterBySector(0, this)" data-lang="sec_all">All Sectors</button>
+                <button class="btn btn-outline-primary sector-btn" onclick="filterBySector(1, this)" data-lang="sec_res">Residential</button>
+                <button class="btn btn-outline-primary sector-btn" onclick="filterBySector(2, this)" data-lang="sec_com">Commercial</button>
+                <button class="btn btn-outline-primary sector-btn" onclick="filterBySector(3, this)" data-lang="sec_gov">Government</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Results -->
+    <div class="row g-4" id="servicesGrid">
+        <!-- سيتم تحميل الخدمات هنا -->
+        <div class="text-center text-muted py-5">
+            <i class="fa-solid fa-spinner fa-spin fa-2x mb-3 text-primary"></i>
+            <h5>Loading services...</h5>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    let allServices = [];
+    let currentSector = 0; // 0 = all
+
+    document.addEventListener('DOMContentLoaded', async () => {
+        try {
+            const response = await fetch('/api/services/all');
+            allServices = await response.json();
+            renderServices(allServices);
+        } catch (error) {
+            console.error("Error loading services:", error);
+        }
+    });
+
+    function renderServices(services) {
+        const grid = document.getElementById('servicesGrid');
+        const lang = localStorage.getItem('lang') || 'en';
+
+        if (services.length === 0) {
+            grid.innerHTML = `
+                <div class="col-12 text-center text-muted py-5">
+                    <i class="fa-solid fa-folder-open fa-3x mb-3"></i>
+                    <h5>No services found matching your search.</h5>
+                </div>`;
+            return;
+        }
+
+        grid.innerHTML = services.map(s => {
+            // اختيار الاسم حسب اللغة
+            const name = lang === 'ar' ? s.service_name_ar : s.service_name_en;
+            const sector = lang === 'ar' ? s.sector_name_ar : s.sector_name_en;
+            const isCoreBadge = s.is_core ? `<span class="badge bg-warning text-dark ms-2">Core</span>` : '';
+
+            return `
+                <div class="col-md-6 col-lg-4">
+                    <div class="card h-100 border-0 shadow-sm card-hover">
+                        <div class="card-body d-flex flex-column">
+                            <div class="d-flex justify-content-between align-items-start mb-3">
+                                <div class="bg-primary bg-opacity-10 text-primary rounded-circle d-flex align-items-center justify-content-center" style="width: 50px; height: 50px;">
+                                    <i class="fa-solid fa-faucet fa-lg"></i>
+                                </div>
+                                <span class="badge bg-light text-dark border">${sector}</span>
+                            </div>
+                            <h5 class="fw-bold mb-3">${name} ${isCoreBadge}</h5>
+                            <div class="mt-auto">
+                                <button class="btn btn-outline-primary w-100" onclick="askAI('${name}')" data-lang="ask_ai_btn">
+                                    <i class="fa-solid fa-robot me-2"></i> Ask AI Assistant
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }).join('');
+    }
+
+    // دالة البحث
+    function filterServices() {
+        const query = document.getElementById('serviceSearch').value.toLowerCase();
+        applyFilters(query, currentSector);
+    }
+
+    // دالة تصفية القطاعات
+    function filterBySector(sectorId, btnElement) {
+        currentSector = sectorId;
+        // تغيير شكل الأزرار
+        document.querySelectorAll('.sector-btn').forEach(btn => {
+            btn.classList.remove('btn-primary', 'active');
+            btn.classList.add('btn-outline-primary');
+        });
+        btnElement.classList.remove('btn-outline-primary');
+        btnElement.classList.add('btn-primary', 'active');
+
+        const query = document.getElementById('serviceSearch').value.toLowerCase();
+        applyFilters(query, currentSector);
+    }
+
+    function applyFilters(query, sector) {
+        let filtered = allServices;
+        
+        // فلترة القطاع
+        if (sector !== 0) {
+            filtered = filtered.filter(s => s.sector_id === sector);
+        }
+        
+        // فلترة النص
+        if (query) {
+            filtered = filtered.filter(s => 
+                s.service_name_en.toLowerCase().includes(query) || 
+                s.service_name_ar.toLowerCase().includes(query)
+            );
+        }
+        
+        renderServices(filtered);
+    }
+
+    // ميزة ربط الخدمة بالشات بوت
+    function askAI(serviceName) {
+        const lang = localStorage.getItem('lang') || 'en';
+        const prompt = lang === 'ar' ? `أريد الاستفسار عن خدمة ${serviceName}` : `I want to inquire about the ${serviceName} service.`;
+        window.location.href = `/assistant?prompt=${encodeURIComponent(prompt)}&custom=true`;
+    }
+</script>
+{% endblock %}

@@ -69,6 +69,14 @@ const translations = {
         k_bill_desc: "Understand your bill and payment methods.",
         k_bill_btn: "View Guide",
         k_top_services: "Top 9 Core Services",
+        services_dir: "Services Directory",
+        services_title: "NWC Services Directory",
+        services_sub: "Browse or search for the service you need.",
+        sec_all: "All Sectors",
+        sec_res: "Residential",
+        sec_com: "Commercial",
+        sec_gov: "Government",
+        ask_ai_btn: "Ask AI Assistant",
 
         // Settings Page
         settings_title: "Settings",
@@ -88,6 +96,9 @@ const translations = {
         set_notifications: "Notifications",
         set_notif_email: "Email Notifications",
         set_notif_sms: "SMS Notifications",
+        set_linked_acc: "Linked Water Accounts",
+        set_add_acc: "Add Account",
+        set_add_acc_title: "Link New Water Account",
 
         // Quick Actions Translations
         qa_calculator: "Interactive Calculators",
@@ -174,6 +185,14 @@ const translations = {
         k_bill_desc: "افهم فاتورتك وطرق الدفع.",
         k_bill_btn: "عرض الدليل",
         k_top_services: "الخدمات التسعة الأساسية",
+        services_dir: "دليل الخدمات",
+        services_title: "دليل خدمات شركة المياه",
+        services_sub: "تصفح أو ابحث عن الخدمة التي تحتاجها.",
+        sec_all: "جميع القطاعات",
+        sec_res: "القطاع السكني",
+        sec_com: "القطاع التجاري",
+        sec_gov: "القطاع الحكومي",
+        ask_ai_btn: "اسأل المساعد الذكي",
 
         // Settings Page
         settings_title: "الإعدادات",
@@ -193,6 +212,9 @@ const translations = {
         set_notifications: "الإشعارات",
         set_notif_email: "إشعارات البريد الإلكتروني",
         set_notif_sms: "إشعارات الرسائل النصية",
+        set_linked_acc: "حسابات المياه المربوطة",
+        set_add_acc: "إضافة حساب",
+        set_add_acc_title: "ربط حساب مياه جديد",
 
         // Quick Actions Translations
         qa_calculator: "الحاسبة التفاعلية",

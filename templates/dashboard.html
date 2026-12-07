@@ -88,41 +88,16 @@
 
 <!-- Main Content Row -->
 <div class="row g-4">
-    <!-- Recent Activity -->
+    <!-- Recent Activity (Dynamic) -->
     <div class="col-lg-8">
         <div class="card border-0 shadow-sm h-100">
             <div class="card-header bg-white border-0 pt-4 pb-0">
                 <h5 class="fw-bold"><i class="fa-solid fa-clock-rotate-left text-primary me-2"></i> <span data-lang="recent_act">Recent Activity</span></h5>
             </div>
             <div class="card-body">
-                <div class="list-group list-group-flush">
-                    <div class="list-group-item px-0 py-3 border-bottom d-flex align-items-start gap-3">
-                        <div class="bg-warning bg-opacity-10 text-warning rounded-circle d-flex align-items-center justify-content-center" style="width: 45px; height: 45px; flex-shrink: 0;">
-                            <i class="fa-solid fa-faucet-drip"></i>
-                        </div>
-                        <div class="flex-grow-1">
-                            <div class="d-flex justify-content-between">
-                                <h6 class="mb-1 fw-bold" data-lang="water_leak">Water Leak from Meter Reported</h6>
-                                <small class="text-muted">2 hours ago</small>
-                            </div>
-                            <p class="mb-1 text-muted small">Reference: REP-20231002</p>
-                            <span class="badge bg-warning text-dark" data-lang="in_progress">In Progress</span>
-                        </div>
-                    </div>
-                    
-                    <div class="list-group-item px-0 py-3 border-bottom d-flex align-items-start gap-3">
-                        <div class="bg-primary bg-opacity-10 text-primary rounded-circle d-flex align-items-center justify-content-center" style="width: 45px; height: 45px; flex-shrink: 0;">
-                            <i class="fa-solid fa-file-invoice-dollar"></i>
-                        </div>
-                        <div class="flex-grow-1">
-                            <div class="d-flex justify-content-between">
-                                <h6 class="mb-1 fw-bold" data-lang="latest_bill">Latest Bill Generated</h6>
-                                <small class="text-muted">1 day ago</small>
-                            </div>
-                            <p class="mb-1 text-muted small">Amount: 150 SAR</p>
-                            <span class="badge bg-success" data-lang="paid">Paid</span>
-                        </div>
-                    </div>
+                <div class="list-group list-group-flush" id="activity-list">
+                    <!-- سيتم تحميل الأنشطة هنا عبر الجافاسكربت -->
+                    <p class="text-muted text-center py-3">Loading activities...</p>
                 </div>
             </div>
         </div>
@@ -163,46 +138,93 @@
 {% block scripts %}
 <script>
     document.addEventListener('DOMContentLoaded', async () => {
+        // 1. جلب إحصائيات لوحة التحكم
         try {
             const response = await fetch('/api/dashboard_stats');
-            if (!response.ok) return;
-            const data = await response.json();
+            if (response.ok) {
+                const data = await response.json();
 
-            // تحديث الأرقام
-            document.getElementById('stat-consumption').innerText = data.total_consumption.toFixed(2);
-            document.getElementById('stat-accounts').innerText = data.linked_accounts;
-            document.getElementById('stat-reports').innerText = data.active_reports;
-            document.getElementById('stat-complaints').innerText = data.complaints;
+                // تحديث الأرقام
+                document.getElementById('stat-consumption').innerText = data.total_consumption.toFixed(2);
+                document.getElementById('stat-accounts').innerText = data.linked_accounts;
+                document.getElementById('stat-reports').innerText = data.active_reports;
+                document.getElementById('stat-complaints').innerText = data.complaints;
 
-            // رسم Chart.js
-            const ctx = document.getElementById('consumptionChart').getContext('2d');
-            new Chart(ctx, {
-                type: 'line',
-                data: {
-                    labels: ['Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
-                    datasets: [{
-                        label: 'Water Consumption (m³)',
-                        data: data.chart_data,
-                        borderColor: '#005A9C',
-                        backgroundColor: 'rgba(0, 90, 156, 0.1)',
-                        borderWidth: 3,
-                        tension: 0.4,
-                        fill: true,
-                        pointBackgroundColor: '#005A9C',
-                        pointRadius: 4
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    plugins: { legend: { display: false } },
-                    scales: {
-                        y: { beginAtZero: true, grid: { borderDash: [5, 5] } },
-                        x: { grid: { display: false } }
+                // رسم Chart.js
+                const ctx = document.getElementById('consumptionChart').getContext('2d');
+                new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        labels: ['Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+                        datasets: [{
+                            label: 'Water Consumption (m³)',
+                            data: data.chart_data,
+                            borderColor: '#005A9C',
+                            backgroundColor: 'rgba(0, 90, 156, 0.1)',
+                            borderWidth: 3,
+                            tension: 0.4,
+                            fill: true,
+                            pointBackgroundColor: '#005A9C',
+                            pointRadius: 4
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        plugins: { legend: { display: false } },
+                        scales: {
+                            y: { beginAtZero: true, grid: { borderDash: [5, 5] } },
+                            x: { grid: { display: false } }
+                        }
                     }
-                }
-            });
+                });
+            }
+        } catch (error) { 
+            console.error("Error loading dashboard stats:", error); 
+        }
 
-        } catch (error) { console.error("Error loading dashboard stats:", error); }
+        // 2. جلب النشاط الأخير (Recent Activity) - الكود الجديد
+        try {
+            const actResponse = await fetch('/api/recent_activity');
+            if (actResponse.ok) {
+                const activities = await actResponse.json();
+                const list = document.getElementById('activity-list');
+                
+                if (activities.length === 0) {
+                    list.innerHTML = '<p class="text-muted text-center py-3">No recent activity found.</p>';
+                } else {
+                    let html = '';
+                    activities.forEach(act => {
+                        const isReport = act.type === 'Report';
+                        const icon = isReport ? 'fa-faucet-drip' : 'fa-headset';
+                        const color = isReport ? 'warning' : 'danger';
+                        
+                        let badgeClass = 'bg-secondary';
+                        if (act.status === 'Pending' || act.status === 'Open') badgeClass = 'bg-warning text-dark';
+                        if (act.status === 'In Progress' || act.status === 'Under Review') badgeClass = 'bg-info text-dark';
+                        if (act.status === 'Resolved' || act.status === 'Closed') badgeClass = 'bg-success';
+
+                        html += `
+                            <div class="list-group-item px-0 py-3 border-bottom d-flex align-items-start gap-3">
+                                <div class="bg-${color} bg-opacity-10 text-${color} rounded-circle d-flex align-items-center justify-content-center" style="width: 45px; height: 45px; flex-shrink: 0;">
+                                    <i class="fa-solid ${icon}"></i>
+                                </div>
+                                <div class="flex-grow-1">
+                                    <div class="d-flex justify-content-between">
+                                        <h6 class="mb-1 fw-bold">${isReport ? 'Report' : 'Complaint'} Submitted</h6>
+                                        <small class="text-muted">${act.created_at}</small>
+                                    </div>
+                                    <p class="mb-1 text-muted small">Reference: ${act.ref}</p>
+                                    <span class="badge ${badgeClass}">${act.status}</span>
+                                </div>
+                            </div>
+                        `;
+                    });
+                    list.innerHTML = html;
+                }
+            }
+        } catch (error) { 
+            console.error("Error loading recent activity:", error); 
+        }
     });
 </script>
 {% endblock %}

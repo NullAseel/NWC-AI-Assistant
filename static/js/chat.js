@@ -25,15 +25,23 @@ document.addEventListener('DOMContentLoaded', () => {
     loadConversations();
     renderSuggestions();
     
-    // التحقق من وجود أمر في الرابط (لأزرار لوحة التحكم)
+    // التحقق من وجود أمر في الرابط (لأزرار لوحة التحكم أو دليل الخدمات)
     const urlParams = new URLSearchParams(window.location.search);
     const promptKey = urlParams.get('prompt');
+    const isCustom = urlParams.get('custom');
     
     if (promptKey) {
         // ننتظر جزء من الثانية حتى يتم تحميل الشات بالكامل
         setTimeout(() => {
             const lang = localStorage.getItem('lang') || 'en';
-            const autoMessage = promptMessages[lang][promptKey];
+            let autoMessage = null;
+            
+            // الإضافة الجديدة: إذا كان النص مخصصاً من صفحة الخدمات، استخدمه مباشرة
+            if (isCustom === 'true') {
+                autoMessage = decodeURIComponent(promptKey);
+            } else {
+                autoMessage = promptMessages[lang][promptKey];
+            }
             
             if (autoMessage) {
                 // نضع الرسالة في مربع الإدخال ونرسلها تلقائياً

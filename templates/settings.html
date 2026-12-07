@@ -37,6 +37,34 @@
                 </div>
             </div>
 
+            <!-- كارت الحسابات المربوطة (جديد) -->
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-header bg-white border-bottom-0 pt-4 pb-0 d-flex justify-content-between align-items-center">
+                    <h5 class="fw-bold mb-0"><i class="fa-solid fa-link text-info me-2"></i> <span data-lang="set_linked_acc">Linked Water Accounts</span></h5>
+                    <button class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#addAccountModal">
+                        <i class="fa-solid fa-plus me-1"></i> <span data-lang="set_add_acc">Add Account</span>
+                    </button>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Account No.</th>
+                                    <th>Meter No.</th>
+                                    <th>Address</th>
+                                    <th>Consumption</th>
+                                </tr>
+                            </thead>
+                            <tbody id="accountsTableBody">
+                                <!-- سيتم تحميل البيانات هنا -->
+                                <tr><td colspan="4" class="text-center text-muted">Loading accounts...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
             <!-- كارت الأمان (كلمة المرور) -->
             <div class="card border-0 shadow-sm">
                 <div class="card-header bg-white border-bottom-0 pt-4 pb-0">
@@ -97,11 +125,44 @@
         </div>
     </div>
 </div>
+
+<!-- نافذة إضافة حساب جديد (جديد) -->
+<div class="modal fade" id="addAccountModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow">
+            <div class="modal-header border-0 pb-0">
+                <h5 class="modal-title fw-bold" data-lang="set_add_acc_title">Link New Water Account</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form id="addAccountForm">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label text-muted small fw-bold">Account Number (e.g., ACC-1234)</label>
+                        <input type="text" class="form-control" id="newAccNum" required placeholder="ACC-">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label text-muted small fw-bold">Meter Number (e.g., MTR-5678)</label>
+                        <input type="text" class="form-control" id="newMeterNum" required placeholder="MTR-">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label text-muted small fw-bold">Address</label>
+                        <input type="text" class="form-control" id="newAddress" required placeholder="Riyadh - Al Narjis...">
+                    </div>
+                    <div id="accError" class="alert alert-danger d-none small py-2"></div>
+                </div>
+                <div class="modal-footer border-0 pt-0">
+                    <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary" id="saveAccBtn">Save Account</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
 {% endblock %}
 
 {% block scripts %}
 <script>
-    // 1. جلب بيانات المستخدم عند تحميل الصفحة
+    // 1. جلب بيانات المستخدم والحسابات عند تحميل الصفحة
     document.addEventListener('DOMContentLoaded', async () => {
         try {
             const response = await fetch('/api/user/profile');
@@ -114,9 +175,12 @@
         } catch (error) {
             console.error("Error loading profile:", error);
         }
+        
+        // استدعاء دالة جلب الحسابات
+        loadAccounts();
     });
 
-    // 2. حفظ التعديلات
+    // 2. حفظ التعديلات (البروفايل)
     document.getElementById('profileForm').addEventListener('submit', async (e) => {
         e.preventDefault();
         const btn = document.getElementById('saveProfileBtn');
@@ -139,9 +203,7 @@
 
             const data = await response.json();
             if (data.success) {
-                // إظهار رسالة نجاح أنيقة
                 showToast("Success", data.message, "success");
-                // تحديث اسم المستخدم في القائمة العلوية إذا كان موجوداً
                 setTimeout(() => window.location.reload(), 1500);
             } else {
                 showToast("Error", data.error, "danger");
@@ -150,6 +212,75 @@
             showToast("Error", "Connection failed.", "danger");
         } finally {
             btn.innerHTML = originalText;
+            btn.disabled = false;
+        }
+    });
+
+    // 3. جلب الحسابات المربوطة (جديد)
+    async function loadAccounts() {
+        try {
+            const response = await fetch('/api/user/accounts');
+            if (!response.ok) return;
+            const accounts = await response.json();
+            const tbody = document.getElementById('accountsTableBody');
+
+            if (accounts.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="4" class="text-center text-muted py-4"><i class="fa-solid fa-folder-open fa-2x mb-2 d-block"></i>No linked accounts found. Click "Add Account" to link one.</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = accounts.map(acc => `
+                <tr>
+                    <td class="fw-bold text-primary">${acc.account_number}</td>
+                    <td>${acc.meter_number}</td>
+                    <td class="text-truncate" style="max-width: 200px;">${acc.address}</td>
+                    <td><span class="badge bg-info text-dark">${acc.current_consumption} m³</span></td>
+                </tr>
+            `).join('');
+        } catch (error) {
+            console.error("Error loading accounts:", error);
+        }
+    }
+
+    // 4. إضافة حساب جديد (جديد)
+    document.getElementById('addAccountForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const btn = document.getElementById('saveAccBtn');
+        const errorDiv = document.getElementById('accError');
+        
+        btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i>';
+        btn.disabled = true;
+        errorDiv.classList.add('d-none');
+
+        const payload = {
+            account_number: document.getElementById('newAccNum').value,
+            meter_number: document.getElementById('newMeterNum').value,
+            address: document.getElementById('newAddress').value
+        };
+
+        try {
+            const response = await fetch('/api/user/accounts', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+
+            const data = await response.json();
+            
+            if (response.ok) {
+                bootstrap.Modal.getInstance(document.getElementById('addAccountModal')).hide();
+                document.getElementById('addAccountForm').reset();
+                loadAccounts();
+                showToast("Success", "Account linked successfully!", "success");
+            } else {
+                errorDiv.innerText = data.error || "Failed to add account.";
+                errorDiv.classList.remove('d-none');
+            }
+        } catch (error) {
+            errorDiv.innerText = "Connection error.";
+            errorDiv.classList.remove('d-none');
+        } finally {
+            btn.innerHTML = 'Save Account';
             btn.disabled = false;
         }
     });
@@ -170,10 +301,10 @@
         setTimeout(() => document.querySelector('.toast').remove(), 3000);
     }
 
-    // 3. دالة تغيير اللغة
+    // 5. دالة تغيير اللغة
     function setLanguage(lang) {
         localStorage.setItem('lang', lang);
-        window.location.reload(); // إعادة تحميل الصفحة لتطبيق الترجمة
+        window.location.reload();
     }
 </script>
 {% endblock %}

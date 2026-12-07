@@ -233,15 +233,42 @@ def chat():
                 # نرسل تاريخ المحادثة + رسالة المستخدم الجديدة
         ai_prompt = f"Conversation History:\n{conversation_history}\n\nUser Message: {user_message}\n{system_notes}"
         
-        bot_response = "عذراً، أواجه ضغطاً على الخوادم حالياً."
-        try:
-            response = client.models.generate_content(
-                model=MODEL_NAME,
-                contents=f"{system_instruction}\n\n{ai_prompt}"
-            )
-            if response.text: bot_response = response.text
-        except Exception as e:
-            print(f"❌ AI Error: {e}")
+        # =====================================================================
+        # 🚀 التعديل الوحيد هنا: حل مشكلة ضغط الخوادم (Smart Fallback System)
+        # =====================================================================
+        bot_response = None
+        models_to_try = ["gemini-3.5-flash-lite", "gemini-1.5-flash", "gemini-1.5-pro"]
+        
+        for model_name in models_to_try:
+            try:
+                print(f"🔄 محاولة الاتصال بالنموذج: {model_name}")
+                response = client.models.generate_content(
+                    model=model_name,
+                    contents=f"{system_instruction}\n\n{ai_prompt}"
+                )
+                if response.text:
+                    bot_response = response.text
+                    print(f"✅ نجح الرد باستخدام: {model_name}")
+                    break # إذا نجح، نخرج من الحلقة
+            except Exception as api_error:
+                print(f"⚠️ فشل النموذج {model_name}: {api_error}")
+                time.sleep(1) # ننتظر ثانية قبل تجربة النموذج التالي
+                continue
+
+        # 🛡️ شبكة الأمان (إذا فشلت كل النماذج بسبب الضغط)
+        if not bot_response:
+            print("❌ فشلت جميع النماذج. تفعيل شبكة الأمان (Fallback Response).")
+            
+            # ردود ذكية جاهزة بناءً على كلام العميل عشان ما يطلع للناس إن فيه ضغط
+            msg_lower = user_message.lower()
+            if any(w in msg_lower for w in ['bill', 'فاتورة', 'حساب']):
+                bot_response = "يمكنني مساعدتك في الاستعلام عن فاتورتك. يرجى تزويدي برقم الحساب (ACC-XXXX) أو رقم العداد (MTR-XXXX)." if session.get('lang') != 'en' else "I can help you check your bill. Please provide your Account Number (ACC-XXXX) or Meter Number (MTR-XXXX)."
+            elif any(w in msg_lower for w in ['leak', 'تسرب', 'بلاغ']):
+                bot_response = "أتفهم قلقك بخصوص التسرب. يرجى تزويدي بوصف تفصيلي للمشكلة وإرفاق موقعك الجغرافي وصورة إن أمكن، وسأقوم بتسجيل البلاغ فوراً." if session.get('lang') != 'en' else "I understand your concern. Please provide a detailed description, attach your location, and a photo if possible, and I will register the report immediately."
+            elif any(w in msg_lower for w in ['complain', 'شكوى']):
+                bot_response = "أعتذر عن أي إزعاج. يرجى كتابة تفاصيل الشكوى وسأقوم بتسجيلها برقم مرجعي فوراً." if session.get('lang') != 'en' else "I apologize for the inconvenience. Please provide the complaint details and I will register it with a reference number immediately."
+            else:
+                bot_response = "أعتذر، أواجه بطئاً بسيطاً في النظام حالياً. هل يمكنك إعادة صياغة طلبك؟" if session.get('lang') != 'en' else "I apologize, I am experiencing a slight delay. Could you please rephrase your request?"
 
         # =====================================================================
         # 🚀 الاعتراض الذكي: التقاط أرقام البلاغات والشكاوى وحفظها في الداتابيس
@@ -276,22 +303,6 @@ def chat():
                     print(f"✅ تم حفظ البلاغ في الداتابيس برقم: {ref_num}")
                 except Exception as db_err:
                     print(f"❌ فشل حفظ البلاغ في الداتابيس: {db_err}")
-                    
-                 # الافتراضي: تسرب صرف صحي
-            if 'عداد' in user_message or 'meter' in user_message.lower(): 
-                type_id = 2
-            elif 'شبكة' in user_message or 'network' in user_message.lower(): 
-                type_id = 3
-                
-            try:
-                cursor.execute(
-                    "INSERT INTO reports (user_id, type_id, description, location_lat, location_lng, reference_number, status) VALUES (%s, %s, %s, %s, %s, %s, 'Pending')",
-                    (user_id, type_id, user_message[:255], lat or 0.0, lng or 0.0, ref_num)
-                )
-                conn.commit()
-                print(f"✅ تم حفظ البلاغ في الداتابيس برقم: {ref_num}")
-            except Exception as db_err:
-                print(f"❌ فشل حفظ البلاغ في الداتابيس: {db_err}")
 
         # 2. التحقق من وجود شكوى (CMP-XXXXXX)
         cmp_match = re.search(r'CMP-\d{6}', bot_response)
@@ -444,5 +455,105 @@ def rename_conversation(conv_id):
     
     return jsonify({'success': True, 'message': 'Conversation renamed successfully!'})
 
+@app.route('/api/recent_activity', methods=['GET'])
+def get_recent_activity():
+    if 'user_id' not in session: return jsonify({'error': 'Unauthorized'}), 401
+    user_id = session['user_id']
+    conn = get_db_connection()
+    cursor = conn.cursor(dictionary=True)
+    
+    # جلب آخر 3 بلاغات
+    cursor.execute("""
+        SELECT 'Report' as type, reference_number as ref, status, created_at, description 
+        FROM reports WHERE user_id = %s ORDER BY created_at DESC LIMIT 3
+    """, (user_id,))
+    reports = cursor.fetchall()
+    
+    # جلب آخر 3 شكاوى
+    cursor.execute("""
+        SELECT 'Complaint' as type, reference_number as ref, status, created_at, description 
+        FROM complaints WHERE user_id = %s ORDER BY created_at DESC LIMIT 3
+    """, (user_id,))
+    complaints = cursor.fetchall()
+    
+    cursor.close()
+    conn.close()
+    
+    # دمجهم وترتيبهم حسب التاريخ
+    all_activities = reports + complaints
+    all_activities.sort(key=lambda x: x['created_at'], reverse=True)
+    
+    # تحويل التاريخ لصيغة نصية عشان ما يطلع خطأ في الجافاسكربت
+    for act in all_activities:
+        act['created_at'] = act['created_at'].strftime("%Y-%m-%d %H:%M")
+        
+    return jsonify(all_activities[:5]) # نرجع آخر 5 أنشطة فقط
+
+# --- مسارات إدارة الحسابات المربوطة (Account Linking APIs) ---
+@app.route('/api/user/accounts', methods=['GET', 'POST'])
+def user_accounts():
+    if 'user_id' not in session: 
+        return jsonify({'error': 'Unauthorized'}), 401
+    
+    user_id = session['user_id']
+    conn = get_db_connection()
+    cursor = conn.cursor(dictionary=True)
+
+    if request.method == 'GET':
+        cursor.execute("SELECT account_id, account_number, meter_number, address, current_consumption FROM user_accounts WHERE user_id = %s", (user_id,))
+        accounts = cursor.fetchall()
+        cursor.close()
+        conn.close()
+        return jsonify(accounts)
+
+    elif request.method == 'POST':
+        data = request.get_json()
+        acc_num = data.get('account_number')
+        meter_num = data.get('meter_number')
+        address = data.get('address')
+
+        if not acc_num or not meter_num or not address:
+            return jsonify({'error': 'All fields are required'}), 400
+
+        try:
+            # إضافة الحساب الجديد (الاستهلاك الافتراضي 0)
+            cursor.execute(
+                "INSERT INTO user_accounts (user_id, account_number, meter_number, address, current_consumption) VALUES (%s, %s, %s, %s, 0.00)",
+                (user_id, acc_num, meter_num, address)
+            )
+            conn.commit()
+            cursor.close()
+            conn.close()
+            return jsonify({'success': True, 'message': 'Account linked successfully!'})
+        except mysql.connector.Error as err:
+            cursor.close()
+            conn.close()
+            # خطأ 1062 يعني أن رقم الحساب مسجل مسبقاً (Unique constraint)
+            if err.errno == 1062:
+                return jsonify({'error': 'This account number is already registered in the system.'}), 400
+            return jsonify({'error': 'Database error occurred.'}), 500
+
+        # --- مسار صفحة دليل الخدمات ---
+@app.route('/services')
+def services_directory():
+    if 'user_id' not in session: return redirect(url_for('login'))
+    return render_template('services.html')
+
+# --- API جلب جميع الخدمات ---
+@app.route('/api/services/all', methods=['GET'])
+def get_all_services():
+    conn = get_db_connection()
+    cursor = conn.cursor(dictionary=True)
+    # جلب الخدمات مع اسم القطاع
+    cursor.execute("""
+        SELECT s.service_id, s.service_name_ar, s.service_name_en, s.is_core, 
+               sec.sector_name_ar, sec.sector_name_en, sec.sector_id
+        FROM services s 
+        JOIN sectors sec ON s.sector_id = sec.sector_id
+    """)
+    services = cursor.fetchall()
+    cursor.close()
+    conn.close()
+    return jsonify(services)
 if __name__ == '__main__':
     app.run(debug=True)

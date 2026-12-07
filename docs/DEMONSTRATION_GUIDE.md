@@ -1,10 +1,9 @@
 # NWC AI Assistant - Demonstration Guide
-*For the University Evaluation Committee*
 
 ## 1. Login & Bilingual Support
 - Open `http://127.0.0.1:5000`.
 - Show the login page. Toggle the language between AR and EN to demonstrate real-time translation.
-- Log in using any email (e.g., `ahmed.m@example.com`). The system auto-creates a profile if it doesn't exist.
+- Log in using any email (e.g., `ahmed.m@example.com`).
 
 ## 2. Dynamic Dashboard
 - Point out the dynamic statistics (Total Consumption, Linked Accounts).
